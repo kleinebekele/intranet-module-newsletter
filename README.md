@@ -177,17 +177,24 @@ Auslöser *Newsletter*) gewinnt beim Einliefern über beides.
 
 ## Ausgaben auf der Homepage
 
-Ausgaben mit der Zielgruppe Eltern (Rolle `parent`) sind nach der Freigabe von selbst öffentlich, auch
-bereits versendete. „Alle Benutzer" und manuelle Gruppen zählen nicht dazu. Auf der Seite der Ausgabe
-lässt sich jede andere mit „Auf der Homepage zeigen" dazunehmen und jede mit „Von der Homepage nehmen"
-ausblenden (Stufe *verwalten*). Einbinden auf einer beliebigen Webseite:
+Ausgaben mit der Zielgruppe Eltern (Rolle `parent`) stehen nach der Freigabe von selbst für die
+Homepage bereit, auch bereits versendete. „Alle Benutzer" und manuelle Gruppen zählen nicht dazu. Auf
+der Seite der Ausgabe lässt sich jede andere mit „Auf der Homepage zeigen" dazunehmen und jede mit
+„Von der Homepage nehmen" ausblenden (Stufe *verwalten*).
 
-```html
-<div id="newsletter-archiv" data-anzahl="10"></div>
-<script src="https://INTRANET/newsletter-archiv/einbinden" defer></script>
-```
+Die Homepage holt die Daten von Server zu Server und prüft selbst, wer sie sehen darf:
 
-Titel in der Liste ist der Betreff; statt des Empfängernamens steht „liebe Leserinnen und Leser".
+| Aufruf | Antwort |
+|---|---|
+| `GET /newsletter-archiv/liste?anzahl=10` | `{"ausgaben": [{"id", "titel", "datum"}]}` |
+| `GET /newsletter-archiv/{id}/pdf` (`?download=1`) | die Ausgabe als PDF |
+
+Beide verlangen den Header `X-Homepage-Schluessel`. In der Einstellung `homepage.schluessel` steht
+dessen SHA-256-Wert; ohne sie antwortet die Schnittstelle immer mit 403.
+
+Das PDF baut `Support\AusgabePdf` aus dem Mail-HTML (einspaltige Layout-Tabellen werden aufgelöst,
+Bilder eingebettet) und hebt es unter `storage/app/newsletter-pdf` auf. Titel ist der Betreff, statt
+des Empfängernamens steht „liebe Leserinnen und Leser".
 
 ## Wer darf schreiben?
 

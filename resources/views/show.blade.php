@@ -119,7 +119,7 @@
                     </p>
                     @if ($kampagne->gehtAnEltern())
                         <p class="mt-2 text-sm text-amber-700">
-                            Geht an die Eltern und ist deshalb nach der Freigabe auch auf der Homepage öffentlich lesbar.
+                            Geht an die Eltern und steht deshalb nach der Freigabe auch auf der Homepage (als PDF).
                         </p>
                     @endif
 
@@ -228,21 +228,25 @@
                     @if ($kampagne->imArchiv())
                         <p class="mt-1 text-sm text-gray-600">
                             @if ($kampagne->wartetAufTermin())
-                                Wird mit dem Versand öffentlich.
+                                Steht mit dem Versand auf der Homepage.
+                            @elseif ($kampagne->gehtAnEltern())
+                                Auf der Homepage, weil sie an die Eltern ging.
                             @else
-                                {{ $kampagne->gehtAnEltern() ? 'Öffentlich, weil sie an die Eltern ging' : 'Öffentlich' }} –
-                            <a href="{{ route('newsletter-archiv.ansehen', $kampagne->id) }}" target="_blank" rel="noopener"
-                               class="text-indigo-700 hover:underline">ansehen</a>
+                                Auf der Homepage.
                             @endif
                         </p>
                     @else
-                        <p class="mt-1 text-sm text-gray-600">Nicht öffentlich. Nur die Empfänger kennen diese Ausgabe.</p>
+                        <p class="mt-1 text-sm text-gray-600">Nicht auf der Homepage.</p>
                     @endif
+                    <p class="mt-1 text-sm">
+                        <a href="{{ route('module.newsletter.pdf', $kampagne) }}" target="_blank" rel="noopener"
+                           class="text-indigo-700 hover:underline">PDF ansehen</a>
+                    </p>
                     @darfRoute('module.newsletter.oeffentlich')
                     <form method="POST" action="{{ route('module.newsletter.oeffentlich', $kampagne) }}" class="mt-3"
                           @unless ($kampagne->imArchiv())
-                          data-bestaetigen="Diese Ausgabe auf der Homepage zeigen? Dann kann sie jeder im Internet ohne Anmeldung lesen."
-                          data-titel="Öffentlich zeigen" data-knopf="Öffentlich zeigen"
+                          data-bestaetigen="Diese Ausgabe auf der Homepage zeigen? Dann kann sie jeder lesen, der dort angemeldet ist."
+                          data-titel="Auf der Homepage zeigen" data-knopf="Zeigen"
                           @endunless>
                         @csrf
                         <input type="hidden" name="zeigen" value="{{ $kampagne->imArchiv() ? 0 : 1 }}">

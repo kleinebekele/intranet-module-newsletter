@@ -50,7 +50,7 @@ class NewsletterServiceProvider extends ModuleServiceProvider
             ->gehoertZu('create', 'store')
             ->gehoertZu('index',
                 'show', 'mail-vorschau', 'empfaenger', 'edit', 'update', 'destroy', 'freigeben', 'einzelversand',
-                'reichweite', 'vorschau', 'testmail', 'bild', 'gruppen', 'oeffentlich',
+                'reichweite', 'vorschau', 'testmail', 'bild', 'gruppen', 'oeffentlich', 'pdf',
             )
             ->gehoertZu('vorlagen', 'vorlagen')
             // Zugriffsstufen: diese POSTs rechnen bzw. rendern nur.
@@ -59,7 +59,7 @@ class NewsletterServiceProvider extends ModuleServiceProvider
             ->stufe(Zugriffsstufe::Verwalten, 'freigeben')
             // Einzelversand geht an beliebige Adressen → ebenfalls verwalten.
             ->stufe(Zugriffsstufe::Verwalten, 'einzelversand')
-            // Macht die Ausgabe für jeden im Internet lesbar → verwalten.
+            // Stellt die Ausgabe auf die Homepage → verwalten.
             ->stufe(Zugriffsstufe::Verwalten, 'oeffentlich')
             // Persönliche Zielgruppen gehören ihrem Ersteller (Controller prüft
             // das); wer eine Ausgabe bearbeiten darf, darf sich welche anlegen.

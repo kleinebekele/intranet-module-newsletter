@@ -5,6 +5,7 @@ use Intranet\Modules\Newsletter\Http\Controllers\ArchivController;
 use Intranet\Modules\Newsletter\Http\Controllers\GruppeController;
 use Intranet\Modules\Newsletter\Http\Controllers\NewsletterController;
 use Intranet\Modules\Newsletter\Http\Controllers\VorlageController;
+use Intranet\Modules\Newsletter\Http\Middleware\HomepageSchluessel;
 
 /*
  | Routen des Newsletter-Moduls.
@@ -67,19 +68,21 @@ Route::middleware(['web', 'auth'])
         Route::post('/{kampagne}/freigeben', [NewsletterController::class, 'freigeben'])->name('freigeben');
         // Nachträglich an eine frei gewählte Adresse – gedrosselt wie die Testmail.
         Route::post('/{kampagne}/einzelversand', [NewsletterController::class, 'einzelversand'])->middleware('throttle:10,1')->name('einzelversand');
-        // Im öffentlichen Archiv zeigen bzw. wieder herausnehmen.
+        // Die Ausgabe als PDF, so wie sie auf der Homepage steht.
+        Route::get('/{kampagne}/pdf', [ArchivController::class, 'ansehen'])->name('pdf');
+        // Auf der Homepage zeigen bzw. wieder herausnehmen.
         Route::post('/{kampagne}/oeffentlich', [ArchivController::class, 'umschalten'])->name('oeffentlich');
     });
 
 /*
- | Öffentliches Archiv für eine Homepage (Liste, Ausgabe, Einbinde-Script).
- | Ohne Anmeldung und Session; nur Ausgaben an die Eltern und freigeschaltete.
+ | Ausgaben für die Homepage (Liste und PDF). Ohne Session; nur mit dem Schlüssel aus der
+ | Einstellung `homepage.schluessel`. Alle Aufrufe kommen vom Server der Homepage, daher
+ | die weite Drossel.
 */
-Route::middleware('throttle:120,1')
+Route::middleware(['throttle:600,1', HomepageSchluessel::class])
     ->prefix('newsletter-archiv')
     ->name('newsletter-archiv.')
     ->group(function () {
-        Route::get('/einbinden', [ArchivController::class, 'script'])->name('script');
         Route::get('/liste', [ArchivController::class, 'liste'])->name('liste');
-        Route::get('/{id}', [ArchivController::class, 'ansehen'])->whereNumber('id')->name('ansehen');
+        Route::get('/{id}/pdf', [ArchivController::class, 'pdf'])->whereNumber('id')->name('pdf');
     });

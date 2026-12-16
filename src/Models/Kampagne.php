@@ -33,7 +33,7 @@ class Kampagne extends Model
     /** Selbst geschriebenes HTML samt eigener Textfassung. */
     public const MODUS_CODE = 'code';
 
-    /** Ausgaben an diese Rolle stehen nach der Freigabe von selbst im öffentlichen Archiv. */
+    /** Ausgaben an diese Rolle stehen nach der Freigabe von selbst auf der Homepage. */
     public const ARCHIV_ROLLE = 'parent';
 
     protected $table = 'newsletter_kampagnen';
@@ -64,7 +64,7 @@ class Kampagne extends Model
     ];
 
     /**
-     * Im öffentlichen Archiv sichtbar: an die Eltern gerichtet oder von Hand
+     * Auf der Homepage sichtbar: an die Eltern gerichtet oder von Hand
      * freigeschaltet, nicht ausgeblendet, freigegeben und der Termin ist erreicht.
      * „Alle Benutzer" und manuelle Gruppen zählen bewusst nicht als Eltern.
      */
