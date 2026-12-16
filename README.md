@@ -175,6 +175,18 @@ das Dropdown nicht.
 Eine Absender-Zeile in der Verwaltung (Maillog → Absender je Auslöser, Modul *Core*,
 Auslöser *Newsletter*) gewinnt beim Einliefern über beides.
 
+## Ausgaben auf der Homepage
+
+Eine freigegebene Ausgabe lässt sich auf ihrer Seite mit „Auf der Homepage zeigen" öffentlich machen
+(Stufe *verwalten*; Standard: nicht öffentlich). Einbinden auf einer beliebigen Webseite:
+
+```html
+<div id="newsletter-archiv" data-anzahl="10"></div>
+<script src="https://INTRANET/newsletter-archiv/einbinden" defer></script>
+```
+
+Titel in der Liste ist der Betreff; statt des Empfängernamens steht „liebe Leserinnen und Leser".
+
 ## Wer darf schreiben?
 
 Wer das Modul sehen darf, darf auch schreiben und freigeben. Für eine eigene Redaktion legt

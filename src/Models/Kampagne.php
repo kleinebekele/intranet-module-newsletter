@@ -56,7 +56,16 @@ class Kampagne extends Model
         'freigegeben_am' => 'datetime',
         'versand_ab' => 'datetime',
         'versand_beendet_am' => 'datetime',
+        'oeffentlich_seit' => 'datetime',
     ];
+
+    /** Im öffentlichen Archiv sichtbar: freigeschaltet, freigegeben und der Termin ist erreicht. */
+    public function scopeOeffentlich(\Illuminate\Database\Eloquent\Builder $abfrage): void
+    {
+        $abfrage->whereNotNull('oeffentlich_seit')
+            ->whereIn('status', [self::VERSAND, self::VERSENDET])
+            ->where(fn ($q) => $q->whereNull('versand_ab')->orWhere('versand_ab', '<=', now()));
+    }
 
     /** Freigegeben, aber der gewünschte Versandzeitpunkt liegt noch in der Zukunft? */
     public function wartetAufTermin(): bool

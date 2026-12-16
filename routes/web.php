@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Intranet\Modules\Newsletter\Http\Controllers\ArchivController;
 use Intranet\Modules\Newsletter\Http\Controllers\GruppeController;
 use Intranet\Modules\Newsletter\Http\Controllers\NewsletterController;
 use Intranet\Modules\Newsletter\Http\Controllers\VorlageController;
@@ -66,4 +67,19 @@ Route::middleware(['web', 'auth'])
         Route::post('/{kampagne}/freigeben', [NewsletterController::class, 'freigeben'])->name('freigeben');
         // Nachträglich an eine frei gewählte Adresse – gedrosselt wie die Testmail.
         Route::post('/{kampagne}/einzelversand', [NewsletterController::class, 'einzelversand'])->middleware('throttle:10,1')->name('einzelversand');
+        // Im öffentlichen Archiv zeigen bzw. wieder herausnehmen.
+        Route::post('/{kampagne}/oeffentlich', [ArchivController::class, 'umschalten'])->name('oeffentlich');
+    });
+
+/*
+ | Öffentliches Archiv für eine Homepage (Liste, Ausgabe, Einbinde-Script).
+ | Ohne Anmeldung und Session; nur ausdrücklich freigeschaltete Ausgaben.
+*/
+Route::middleware('throttle:120,1')
+    ->prefix('newsletter-archiv')
+    ->name('newsletter-archiv.')
+    ->group(function () {
+        Route::get('/einbinden', [ArchivController::class, 'script'])->name('script');
+        Route::get('/liste', [ArchivController::class, 'liste'])->name('liste');
+        Route::get('/{id}', [ArchivController::class, 'ansehen'])->whereNumber('id')->name('ansehen');
     });
