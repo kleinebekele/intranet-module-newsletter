@@ -177,8 +177,10 @@ Auslöser *Newsletter*) gewinnt beim Einliefern über beides.
 
 ## Ausgaben auf der Homepage
 
-Eine freigegebene Ausgabe lässt sich auf ihrer Seite mit „Auf der Homepage zeigen" öffentlich machen
-(Stufe *verwalten*; Standard: nicht öffentlich). Einbinden auf einer beliebigen Webseite:
+Ausgaben mit der Zielgruppe Eltern (Rolle `parent`) sind nach der Freigabe von selbst öffentlich, auch
+bereits versendete. „Alle Benutzer" und manuelle Gruppen zählen nicht dazu. Auf der Seite der Ausgabe
+lässt sich jede andere mit „Auf der Homepage zeigen" dazunehmen und jede mit „Von der Homepage nehmen"
+ausblenden (Stufe *verwalten*). Einbinden auf einer beliebigen Webseite:
 
 ```html
 <div id="newsletter-archiv" data-anzahl="10"></div>

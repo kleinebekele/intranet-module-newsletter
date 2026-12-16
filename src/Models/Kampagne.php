@@ -33,6 +33,9 @@ class Kampagne extends Model
     /** Selbst geschriebenes HTML samt eigener Textfassung. */
     public const MODUS_CODE = 'code';
 
+    /** Ausgaben an diese Rolle stehen nach der Freigabe von selbst im öffentlichen Archiv. */
+    public const ARCHIV_ROLLE = 'parent';
+
     protected $table = 'newsletter_kampagnen';
 
     protected $fillable = ['titel', 'betreff', 'absender_name', 'antwort_an', 'mail_konto_id', 'modus', 'mit_rahmen', 'vorlage_id', 'bausteine', 'html', 'text', 'zielgruppen', 'erstellt_von'];
@@ -57,14 +60,33 @@ class Kampagne extends Model
         'versand_ab' => 'datetime',
         'versand_beendet_am' => 'datetime',
         'oeffentlich_seit' => 'datetime',
+        'archiv_ausgeblendet' => 'boolean',
     ];
 
-    /** Im öffentlichen Archiv sichtbar: freigeschaltet, freigegeben und der Termin ist erreicht. */
+    /**
+     * Im öffentlichen Archiv sichtbar: an die Eltern gerichtet oder von Hand
+     * freigeschaltet, nicht ausgeblendet, freigegeben und der Termin ist erreicht.
+     * „Alle Benutzer" und manuelle Gruppen zählen bewusst nicht als Eltern.
+     */
     public function scopeOeffentlich(\Illuminate\Database\Eloquent\Builder $abfrage): void
     {
-        $abfrage->whereNotNull('oeffentlich_seit')
+        $abfrage->where('archiv_ausgeblendet', false)
+            ->where(fn ($q) => $q->whereNotNull('oeffentlich_seit')
+                ->orWhereJsonContains('zielgruppen', self::ARCHIV_ROLLE))
             ->whereIn('status', [self::VERSAND, self::VERSENDET])
             ->where(fn ($q) => $q->whereNull('versand_ab')->orWhere('versand_ab', '<=', now()));
+    }
+
+    /** Geht (auch) an die Eltern und steht deshalb von selbst im Archiv? */
+    public function gehtAnEltern(): bool
+    {
+        return in_array(self::ARCHIV_ROLLE, $this->zielgruppen ?? [], true);
+    }
+
+    /** Für das Archiv vorgesehen – sichtbar wird sie mit Freigabe und Termin. */
+    public function imArchiv(): bool
+    {
+        return ! $this->archiv_ausgeblendet && ($this->oeffentlich_seit !== null || $this->gehtAnEltern());
     }
 
     /** Freigegeben, aber der gewünschte Versandzeitpunkt liegt noch in der Zukunft? */

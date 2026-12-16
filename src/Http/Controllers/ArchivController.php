@@ -10,8 +10,8 @@ use Intranet\Modules\Newsletter\Support\Zusteller;
 
 /**
  * Öffentliches Archiv für eine Homepage: Liste (JSON), Ausgabe als Webseite und das
- * Einbinde-Script. Ohne Anmeldung – zeigt ausschließlich Ausgaben, die jemand mit
- * „verwalten" ausdrücklich freigeschaltet hat.
+ * Einbinde-Script. Ohne Anmeldung – zeigt Ausgaben an die Eltern von selbst, andere
+ * nur nach ausdrücklicher Freischaltung ({@see Kampagne::scopeOeffentlich()}).
  */
 class ArchivController
 {
@@ -74,7 +74,10 @@ class ArchivController
         abort_if($kampagne->istEntwurf(), 403);
 
         $zeigen = $request->boolean('zeigen');
-        $kampagne->forceFill(['oeffentlich_seit' => $zeigen ? now() : null])->save();
+        $kampagne->forceFill([
+            'oeffentlich_seit' => $zeigen ? now() : null,
+            'archiv_ausgeblendet' => ! $zeigen,
+        ])->save();
 
         return back()->with('status', $zeigen
             ? 'Die Ausgabe ist jetzt öffentlich im Archiv zu sehen.'

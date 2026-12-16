@@ -117,6 +117,11 @@
                         Danach ist die Ausgabe unveränderlich und der Versand läuft an –
                         gedrosselt über den Ausgangskorb.
                     </p>
+                    @if ($kampagne->gehtAnEltern())
+                        <p class="mt-2 text-sm text-amber-700">
+                            Geht an die Eltern und ist deshalb nach der Freigabe auch auf der Homepage öffentlich lesbar.
+                        </p>
+                    @endif
 
                     @darfRoute('module.newsletter.freigeben')
                     <form method="POST" action="{{ route('module.newsletter.freigeben', $kampagne) }}"
@@ -220,26 +225,30 @@
 
                 <section class="rounded-xl border border-gray-200 bg-white p-5">
                     <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-500">Homepage</h2>
-                    @if ($kampagne->oeffentlich_seit)
+                    @if ($kampagne->imArchiv())
                         <p class="mt-1 text-sm text-gray-600">
-                            Öffentlich seit {{ $kampagne->oeffentlich_seit->format('d.m.Y H:i') }} –
+                            @if ($kampagne->wartetAufTermin())
+                                Wird mit dem Versand öffentlich.
+                            @else
+                                {{ $kampagne->gehtAnEltern() ? 'Öffentlich, weil sie an die Eltern ging' : 'Öffentlich' }} –
                             <a href="{{ route('newsletter-archiv.ansehen', $kampagne->id) }}" target="_blank" rel="noopener"
                                class="text-indigo-700 hover:underline">ansehen</a>
+                            @endif
                         </p>
                     @else
                         <p class="mt-1 text-sm text-gray-600">Nicht öffentlich. Nur die Empfänger kennen diese Ausgabe.</p>
                     @endif
                     @darfRoute('module.newsletter.oeffentlich')
                     <form method="POST" action="{{ route('module.newsletter.oeffentlich', $kampagne) }}" class="mt-3"
-                          @unless ($kampagne->oeffentlich_seit)
+                          @unless ($kampagne->imArchiv())
                           data-bestaetigen="Diese Ausgabe auf der Homepage zeigen? Dann kann sie jeder im Internet ohne Anmeldung lesen."
                           data-titel="Öffentlich zeigen" data-knopf="Öffentlich zeigen"
                           @endunless>
                         @csrf
-                        <input type="hidden" name="zeigen" value="{{ $kampagne->oeffentlich_seit ? 0 : 1 }}">
+                        <input type="hidden" name="zeigen" value="{{ $kampagne->imArchiv() ? 0 : 1 }}">
                         <button type="submit"
                                 class="w-full rounded-lg border border-indigo-600 px-3 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-50">
-                            {{ $kampagne->oeffentlich_seit ? 'Von der Homepage nehmen' : 'Auf der Homepage zeigen' }}
+                            {{ $kampagne->imArchiv() ? 'Von der Homepage nehmen' : 'Auf der Homepage zeigen' }}
                         </button>
                     </form>
                     @enddarfRoute

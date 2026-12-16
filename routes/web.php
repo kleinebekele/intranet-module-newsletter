@@ -73,7 +73,7 @@ Route::middleware(['web', 'auth'])
 
 /*
  | Öffentliches Archiv für eine Homepage (Liste, Ausgabe, Einbinde-Script).
- | Ohne Anmeldung und Session; nur ausdrücklich freigeschaltete Ausgaben.
+ | Ohne Anmeldung und Session; nur Ausgaben an die Eltern und freigeschaltete.
 */
 Route::middleware('throttle:120,1')
     ->prefix('newsletter-archiv')
